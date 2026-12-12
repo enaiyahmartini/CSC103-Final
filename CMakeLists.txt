@@ -23,8 +23,3 @@ add_executable(main
     main.cpp
 )
 target_link_libraries(main PRIVATE raylib)
-
-add_executable(HomeScreen
-    HomeScreen.cpp
-)
-target_link_libraries(HomeScreen PRIVATE raylib)
