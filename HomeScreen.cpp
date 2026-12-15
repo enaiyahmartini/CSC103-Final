@@ -1,4 +1,5 @@
 #include <iostream>
+#include <string>
 #include <vector>
 
 #include "raylib.h"
@@ -14,8 +15,19 @@ class HomeScreen {
         void CheckOffBox(int i);
         void HighlightBox(int i);
         void ResultScreen();
+        void UpdateStats(bool wonGame);
 
     private:
+        double gamesPlayed = 0;
+        double numWins = 0;
+        double winPercent;
+
+        bool enterPressed = false;
+
+        string stringGamesPlayed;
+        string stringNumWins;
+        string stringWinPercent;
+    
         vector<Rectangle> giftArea = {
             // 1
             {35, 78, 115, 122},
@@ -54,23 +66,10 @@ class HomeScreen {
 
         };
 
-        // TODO: fix this 25 items, and make all false using shorthand
         // creating a size 25 vector filled with false bools --> will update to true if an item clicked
         // if true, then the user can't click that gift again
-        vector<bool> giftClicked = {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false};
+        vector<bool> giftClicked {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false};
 };
-
-/* HomeScreen::HomeScreen() {
-    vector<Rectangle> giftArea = {
-        {35, 78, 125, 110},
-        {180, 75, 115, 122},
-        {310, 92, 90, 124},
-        {418, 70, 125, 124},
-        {565, 80, 110, 120}
-    };
-
-    vector<bool> giftClicked(25, false);
-} */
 
 void HomeScreen::CreateHomeScreen() {
     InitWindow(1440, 745, "homescreen");
@@ -84,26 +83,31 @@ void HomeScreen::CreateHomeScreen() {
         BeginDrawing();
         ClearBackground(BLACK);
 
-        Rectangle source = { 0, 0, (float)homePhoto.width, (float)homePhoto.height };
-        Rectangle dest   = { 0, 0, 1440, 745 };
+        if (enterPressed) {
+            Rectangle source = { 0, 0, (float)homePhoto.width, (float)homePhoto.height };
+            Rectangle dest   = { 0, 0, 1440, 745 };
 
-        // creating predrawn advent calender screen
-        DrawTexturePro(homePhoto, source, dest, {0, 0}, 0.0f, WHITE);
+            // creating predrawn advent calender screen
+            DrawTexturePro(homePhoto, source, dest, {0, 0}, 0.0f, WHITE);
 
-        // once a user clicks a box/gift, sends user to associated wordle
-        GoToWordle();
+            // once a user clicks a box/gift, sends user to associated wordle
+            GoToWordle();
 
-        // for whatever position in vector that turns to true when clicked, will create an "x" over that box so it notifies user already clicked 
-        for (int i = 0; i < 25; ++i) {
+            // for whatever position in vector that turns to true when clicked, will create an "x" over that box so it notifies user already clicked 
+            for (int i = 0; i < 25; ++i) {
 
-            if (giftClicked.at(i)) {
-                Rectangle source1 = { 0, 0, (float)checkPhoto.width, (float)checkPhoto.height };
-                Rectangle dest1   = giftArea.at(i);
+                if (giftClicked.at(i)) {
+                    Rectangle source1 = { 0, 0, (float)checkPhoto.width, (float)checkPhoto.height };
+                    Rectangle dest1   = giftArea.at(i);
 
-                DrawTexturePro(checkPhoto, source1, dest1, {0, 0}, 0.0f, WHITE);
+                    DrawTexturePro(checkPhoto, source1, dest1, {0, 0}, 0.0f, WHITE);
                 
-            }
+                }
 
+            }
+        }
+        else {
+            ResultScreen();
         }
 
         EndDrawing();
@@ -149,5 +153,37 @@ void HomeScreen::HighlightBox(int i) {
 }
 
 void HomeScreen::ResultScreen() {
+    ClearBackground(WHITE);
+    
+    stringGamesPlayed = to_string(gamesPlayed);
+    stringNumWins = to_string(numWins);
+    stringWinPercent = to_string(winPercent);
+
+    DrawText("Statistics ", 300, 200, 70, BLACK);
+   
+    DrawText("Games Played: ", 300, 300, 50, BLACK);
+    DrawText(stringGamesPlayed.c_str(), 800, 300, 50, BLACK);
+
+    DrawText("Number of Wins: ", 300, 350, 50, BLACK);
+    DrawText(stringNumWins.c_str(), 800, 350, 50, BLACK);
+
+    DrawText("Win Percentage: ", 300, 400, 50, BLACK);
+    DrawText(stringWinPercent.c_str(), 800, 400, 50, BLACK);
+
+    DrawText("Please click ENTER to return to the home screen", 200, 550, 40, DARKGRAY);
+    if (IsKeyPressed(KEY_ENTER)) {
+        enterPressed = true;
+    }
+
+}
+
+void HomeScreen::UpdateStats(bool wonGame) {
+    gamesPlayed++;
+
+    if (wonGame) {
+        numWins++;
+    }
+
+    winPercent = (numWins/gamesPlayed) * 100.0;
 
 }
