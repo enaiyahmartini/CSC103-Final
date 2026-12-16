@@ -18,11 +18,11 @@ class HomeScreen {
         void UpdateStats(bool wonGame);
 
     private:
-        double gamesPlayed = 0;
-        double numWins = 0;
-        double winPercent;
+        int gamesPlayed = 0;
+        int numWins = 0;
+        int winPercent;
 
-        bool enterPressed = false;
+        bool enterPressed = true;
 
         string stringGamesPlayed;
         string stringNumWins;
@@ -132,8 +132,14 @@ void HomeScreen::GoToWordle() {
             
                 // TODO: WordleFunction at the i position
                 cout << "Gift " << i + 1 << endl;
+
+                // TODO: if they win the wordle function then the bool is true
+                bool winGamePlaceholder = true;
+                UpdateStats(winGamePlaceholder);
                 
                 CheckOffBox(i);
+
+                enterPressed = false;
                 
                 break;
             }
@@ -157,7 +163,7 @@ void HomeScreen::ResultScreen() {
     
     stringGamesPlayed = to_string(gamesPlayed);
     stringNumWins = to_string(numWins);
-    stringWinPercent = to_string(winPercent);
+    stringWinPercent = to_string(winPercent) + "%";
 
     DrawText("Statistics ", 300, 200, 70, BLACK);
    
@@ -175,6 +181,20 @@ void HomeScreen::ResultScreen() {
         enterPressed = true;
     }
 
+    for (int i = 1; i < 24; ++i) {
+        int x = i * 10;
+
+        DrawCircle(x + (x * 5), 0, 30, MAROON);
+        DrawCircle(x + (x * 5), 745, 30, MAROON);
+    }
+
+    for (int i = 1; i < 12; ++i) {
+        int y = i * 10;
+
+        DrawCircle(0, y + (y * 5), 30, DARKGREEN);
+        DrawCircle(1440, y + (y * 5), 30, DARKGREEN);
+    }
+
 }
 
 void HomeScreen::UpdateStats(bool wonGame) {
@@ -184,6 +204,6 @@ void HomeScreen::UpdateStats(bool wonGame) {
         numWins++;
     }
 
-    winPercent = (numWins/gamesPlayed) * 100.0;
+    winPercent = ( (numWins * 1.0) / (gamesPlayed * 1.0) ) * 100.0;
 
 }
